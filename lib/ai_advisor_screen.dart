@@ -30,15 +30,17 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
 
   final List<String> _quickPrompts = [
     "🔮 Predict my next month expenses",
+    "📊 Run AI Financial Audit",
+    "💸 Find my active subscriptions",
+    "⌛ Impulse buying cool-off helper",
+    "💡 How to get max cashback & rewards?",
+    "🎯 Custom 50/30/20 salary budget",
     "🏆 What is my Financial Persona?",
-    "💡 Give me a Money Saving Tip",
-    "🎯 Help me plan a Savings Goal",
     "📱 Can I buy a phone for ₹15000?",
     "💳 Can I afford a ₹5000 EMI?",
     "📅 What is my safe daily spending limit?",
     "📈 Where should I invest my savings?",
     "🛡️ How much emergency fund do I need?",
-    "📊 Analyze my top expenses",
   ];
 
   @override

@@ -10,7 +10,7 @@ const MODEL_CANDIDATES = [
     "gemini-1.5-pro"
 ];
 
-// Smart Universal AI Engine (Handles Hindi/English, Greetings, Purchases, EMI, Category Queries & Investment)
+// Smart Universal AI Engine (Handles Casual Chat, Subscriptions, Audit, Impulse Helper, Cashback, Envelope Budget)
 const generateSmartAdvice = (data) => {
     const { totalIncome, totalExpense, balance, categoryExpenses, question } = data;
 
@@ -25,31 +25,59 @@ const generateSmartAdvice = (data) => {
 
     const q = String(question).toLowerCase().trim();
 
-    // 1. Greetings & Casual Chat
-    if (q === "hi" || q === "hello" || q === "hey" || q.includes("kaise ho") || q.includes("kya hal") || q.includes("kya haal")) {
-        return `Hello! 👋 Main FinWise AI Smart Assistant hu. Main badiya hu! Aap bataiye, aaj mai aapki budget, savings, ya expense tracking me kya help kar sakta hu?`;
+    // 1. EXPANDED CASUAL GREETINGS & WHATSAPP CHAT
+    if (q === "hi" || q === "hello" || q === "hey" || q.includes("whatsapp") || q.includes("what's up") || q.includes("whatsup") || q.includes("kya kar rahe ho") || q.includes("kya ho raha hai") || q.includes("kya chal raha hai") || q.includes("kaise ho") || q.includes("kya hal") || q.includes("kya haal")) {
+        return `Hello! 👋 Main badiya hu! Bas aapke live income (₹${totalIncome}) aur expenses (₹${totalExpense}) ko analyze karke smart money saving tips prepare kar raha hu! Aap bataiye, aaj mai aapki budget ya purchasing me kya help karu? 😊`;
+    }
+
+    if (q.includes("good morning") || q.includes("good night") || q.includes("subah") || q.includes("raat")) {
+        return `Greeting of the day! ☀️ Main FinWise AI Assistant hu. Aaj aapka available balance ₹${balance} hai. Aaj ke kharche track karna mat bhooliyega!`;
     }
 
     if (q.includes("who are you") || q.includes("kon ho") || q.includes("kaun ho") || q.includes("namaste") || q.includes("name")) {
         return `Namaste! 🙏 Main FinWise AI Assistant hu. Main aapke real-time income, expenses, aur balance ko analyze karke smart money saving tips aur purchase guidance deta hu!`;
     }
 
-    // Predict / Forecast Next Month Expenses
-    if (q.includes("predict") || q.includes("forecast") || q.includes("next month") || q.includes("agle mahine") || q.includes("agle month")) {
-        const predictedTotal = Math.round(totalExpense * 1.04);
-        const predictedSavings = Math.max(0, Math.round(totalIncome - predictedTotal));
-        const topCatEntry = Object.entries(categoryExpenses || {}).sort((a, b) => b[1] - a[1])[0];
-        const topCatName = topCatEntry ? topCatEntry[0] : "General";
-        const topCatVal = topCatEntry ? Math.round(topCatEntry[1] * 1.04) : 0;
-
-        return `🔮 FinWise AI Forecast for Next Month:\n\n- Projected Total Expense: ₹${predictedTotal} (incl. 4% inflation adjustment)\n- Projected Savings: ₹${predictedSavings}\n- Primary Cost Driver: ${topCatName} (₹${topCatVal})\n\nRecommendation: Capping ${topCatName} spending at ₹${Math.round(topCatVal * 0.85)} next month will save you an extra ₹${Math.round(topCatVal * 0.15)}!`;
-    }
-
     // Number extraction helper
     const amountMatch = String(question).match(/\b\d+\b/);
     const itemAmount = amountMatch ? parseInt(amountMatch[0], 10) : null;
 
-    // 2. Universal Dynamic Category Query Matcher (Checks ALL user categories in database)
+    // 2. FEATURE A: Active Subscriptions & Recurring Bills Finder
+    if (q.includes("subscription") || q.includes("recurring") || q.includes("netflix") || q.includes("spotify") || q.includes("wifi") || q.includes("gym")) {
+        const billSpend = categoryExpenses?.Bills || categoryExpenses?.bills || 0;
+        return `💸 Active Subscriptions & Recurring Bills Audit:\n\n- Total Recorded Bills/Subscriptions: ₹${billSpend}\n\nTip: Puraane unused OTT apps ya gym memberships ko audit karke cancel karein. Isse aap har saal ₹3,000 - ₹5,000 direct save kar sakte hain!`;
+    }
+
+    // 3. FEATURE B: Executive Financial Audit Report
+    if (q.includes("audit") || q.includes("report card") || q.includes("leakage") || q.includes("my month") || q.includes("performance")) {
+        const topCategoryEntry = Object.entries(categoryExpenses || {}).sort((a, b) => b[1] - a[1])[0];
+        const topCatName = topCategoryEntry ? topCategoryEntry[0] : "General";
+        const topCatVal = topCategoryEntry ? topCategoryEntry[1] : 0;
+        const savingsRatio = totalIncome > 0 ? Math.round((balance / totalIncome) * 100) : 0;
+
+        return `📊 FinWise AI Executive Financial Audit:\n\n1. 📈 Wins:\n   - Total Earnings: ₹${totalIncome}\n   - Savings Rate: ${savingsRatio}%\n\n2. ⚠️ Cost Drivers & Leaks:\n   - Highest Spending Area: ${topCatName} (₹${topCatVal})\n\n3. 🎯 Target for Next Month:\n   - Reduce ${topCatName} expenses by 15% to save an extra ₹${Math.round(topCatVal * 0.15)}!`;
+    }
+
+    // 4. FEATURE C: Impulse Buying Cool-Off Helper (24-Hour Rule)
+    if (q.includes("impulse") || q.includes("cool off") || q.includes("shoes") || q.includes("clothes") || q.includes("unplanned")) {
+        return `⌛ AI Impulse Buying Cool-Off Helper:\n\n- Rule: Non-essential luxury purchases (shoes, clothes, gadgets) par **24-Hour Cool-Off Rule** apply karein.\n\nStrategy: Is item ko cart me daal kar 24 ghante wait karein. Agar kal bhi zaroorat lage, tabhi khareedein. Is 1 habit se 80% unplanned expenses ruk jaate hain!`;
+    }
+
+    // 5. FEATURE D: Cashback & Reward Maximizer Assistant
+    if (q.includes("cashback") || q.includes("reward") || q.includes("offer") || q.includes("card discount") || q.includes("points")) {
+        return `💡 Cashback & Rewards Maximizer Tips:\n\n1. Shopping & Groceries: Credit Card rewards points se 3-5% instant cashback milta hai.\n2. Utility Bills: Amazon Pay / Google Pay Scratch Cards aur Cashback vouchers use karein.\n3. Daily Small Outings: Direct UPI Lite use karein for zero transaction charges!`;
+    }
+
+    // 6. FEATURE E: Custom Envelope Budget Allocator (50/30/20 Rule)
+    if (q.includes("envelope") || q.includes("allocate") || q.includes("divide salary") || q.includes("salary division") || q.includes("distribution")) {
+        const needs = Math.round(totalIncome * 0.50);
+        const wants = Math.round(totalIncome * 0.30);
+        const savings = Math.round(totalIncome * 0.20);
+
+        return `🎯 Custom 50/30/20 Envelope Budget for Income ₹${totalIncome}:\n\n1. 🏠 Needs (50%): ₹${needs} (Rent, Bills, Grocery)\n2. 🛍️ Wants (30%): ₹${wants} (Shopping, Outings, Movies)\n3. 🏦 Wealth & Savings (20%): ₹${savings} (Emergency Fund & SIPs)\n\nTip: Month ke start me ₹${savings} pehle savings account me transfer karein!`;
+    }
+
+    // 7. Universal Dynamic Category Query Matcher (Checks ALL user categories in database)
     const categoryKeys = Object.keys(categoryExpenses || {});
     for (const catKey of categoryKeys) {
         if (q.includes(catKey.toLowerCase())) {
@@ -59,7 +87,7 @@ const generateSmartAdvice = (data) => {
         }
     }
 
-    // 3. EMI / Loan / Credit Card Affordability
+    // 8. EMI / Loan / Credit Card Affordability
     if (q.includes("emi") || q.includes("loan") || q.includes("kist") || q.includes("installment") || q.includes("credit card")) {
         if (itemAmount) {
             const maxSafeEmi = Math.round(totalIncome * 0.15); // Max 15% of income safe for EMI
@@ -74,33 +102,33 @@ const generateSmartAdvice = (data) => {
         }
     }
 
-    // 4. Emergency Fund Calculation
+    // 9. Emergency Fund Calculation
     if (q.includes("emergency") || q.includes("fund") || q.includes("crisis") || q.includes("survive")) {
         const targetEmergencyFund = Math.round(totalExpense * 3);
         const fundStatus = balance >= targetEmergencyFund ? "Achieved 🎉" : "Building Phase ⏳";
         return `🛡️ Emergency Fund Advisor:\n\n- Target Emergency Fund (3 Months Expenses): ₹${targetEmergencyFund}\n- Current Available Balance: ₹${balance}\n- Status: ${fundStatus}\n\nRule: Emergency fund ko hamesha high-liquidity Savings Account ya Liquid Mutual Fund me rakhein taaki zaroorat padne par instant withdraw kar sakein!`;
     }
 
-    // 5. Daily Spending Allowance / Daily Limit
+    // 10. Daily Spending Allowance / Daily Limit
     if (q.includes("daily") || q.includes("per day") || q.includes("roz") || q.includes("rozaana") || q.includes("aaj")) {
         const remainingDays = 15; // Average days left buffer
         const safeDailyLimit = balance > 0 ? Math.round(balance / remainingDays) : 0;
         return `📅 Daily Spending Allowance:\n\n- Available Balance: ₹${balance}\n- Estimated Safe Daily Spending Limit: **₹${safeDailyLimit}/day**\n\nTip: Agar aap aaj ₹${safeDailyLimit} se kam kharch karte hain, toh bacha hua amount aapki monthly savings me add ho jayega!`;
     }
 
-    // 6. Investment & Wealth Guidance (SIP, FD, Mutual Funds)
+    // 11. Investment & Wealth Guidance (SIP, FD, Mutual Funds)
     if (q.includes("invest") || q.includes("sip") || q.includes("fd") || q.includes("mutual fund") || q.includes("stock")) {
         const suggestedSip = Math.round(balance * 0.3);
         return `📈 Smart Wealth & Investment Plan:\n\n- Current Balance: ₹${balance}\n- Recommended Monthly SIP Amount: **₹${suggestedSip > 0 ? suggestedSip : 1000}**\n\nStrategy:\n1. Emergency Fund (₹${Math.round(totalExpense * 2)}) pehle alag rakhein.\n2. Bacha hua surplus amount Index Mutual Funds ya Nifty 50 SIP me long term ke liye invest karein!`;
     }
 
-    // 7. Rent & Essential Bills Check
+    // 12. Rent & Essential Bills Check
     if (q.includes("rent") || q.includes("bills") || q.includes("kiraya") || q.includes("electric")) {
         const rentSpend = categoryExpenses?.Rent || categoryExpenses?.rent || categoryExpenses?.Bills || 0;
         return `🏠 Rent & Bills Breakdown:\n\n- Total Rent/Bills Recorded: ₹${rentSpend}\n- Share of Monthly Earnings: ${totalIncome > 0 ? Math.round((rentSpend / totalIncome) * 100) : 0}%\n\nStandard Rule: Essential fixed costs (Rent + Utility Bills) aapki gross income ka 30-35% se zyada nahi hona chahiye.`;
     }
 
-    // 8. Number extraction for purchases
+    // 13. Number extraction for purchases
     if (q.includes("phone") || q.includes("buy") || q.includes("afford") || q.includes("car") || q.includes("trip") || q.includes("laptop") || q.includes("khareed") || q.includes("khared") || q.includes("lenu")) {
         if (itemAmount) {
             if (balance >= itemAmount) {
@@ -119,19 +147,19 @@ const generateSmartAdvice = (data) => {
         }
     }
 
-    // 9. Savings & Money Advice
+    // 14. Savings & Money Advice
     if (q.includes("save") || q.includes("saving") || q.includes("paisa") || q.includes("bacha") || q.includes("money")) {
         const savingsRatio = totalIncome > 0 ? Math.round((balance / totalIncome) * 100) : 0;
         return `💡 Smart Saving Formula:\n\n1. 50/30/20 Rule Follow Karein:\n   - 50% Needs (Rent, Bills)\n   - 30% Wants (Shopping, Outing)\n   - 20% Direct Savings!\n2. Aapka Current Savings Rate: ${savingsRatio}%\n3. Tip: Har mahine ki shuruaat me kam se kam ₹${Math.round(totalIncome * 0.2)} pehle save karein, phir bacha hua amount kharch karein!`;
     }
 
-    // 10. Food / Outing Category
+    // 15. Food / Outing Category
     if (q.includes("food") || q.includes("khana") || q.includes("eat") || q.includes("restaurant") || q.includes("swiggy") || q.includes("zomato")) {
         const foodSpend = categoryExpenses?.Food || categoryExpenses?.food || 0;
         return `🍕 Food Expense Analysis:\n\n- Total Food Expense: ₹${foodSpend}\n- Income Share: ${totalIncome > 0 ? Math.round((foodSpend / totalIncome) * 100) : 0}%\n\nTip: Home cooking aur weekend meal prep se aap monthly food bill par 30-40% tak save kar sakte hain!`;
     }
 
-    // 11. Category Breakdown / Top Expense
+    // 16. Category Breakdown / Top Expense
     if (q.includes("top") || q.includes("highest") || q.includes("summary") || q.includes("kharcha") || q.includes("analyze")) {
         const topCategoryEntry = Object.entries(categoryExpenses || {}).sort((a, b) => b[1] - a[1])[0];
         const topName = topCategoryEntry ? topCategoryEntry[0] : "General";
@@ -139,7 +167,7 @@ const generateSmartAdvice = (data) => {
         return `📊 Spending Analysis:\n\n- Sabse Zyada Kharcha: ${topName} (₹${topAmount})\n- Total Expense: ₹${totalExpense}\n- Available Balance: ₹${balance}\n\nTip: Agar aap ${topName} category me 15% reduction karenge, toh agle month ₹${Math.round(topAmount * 0.15)} extra save ho jayenge!`;
     }
 
-    // 12. Universal Question Answer Fallback
+    // 17. Universal Question Answer Fallback
     return `💡 Answer for "${question}":\n\n- Total Earnings: ₹${totalIncome}\n- Total Expenses: ₹${totalExpense}\n- Available Balance: ₹${balance}\n\nAdvice: FinWise AI recommends keeping an emergency buffer of 3 months expenses (approx ₹${totalExpense * 3}). Any decision that keeps your balance positive is a smart move!`;
 };
 
