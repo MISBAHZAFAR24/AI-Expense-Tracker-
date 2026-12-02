@@ -76,8 +76,16 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF10B981),
           brightness: Brightness.dark,
+          surface: const Color(0xFF1E1E1E),
         ),
         useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFF121212),
+        cardColor: const Color(0xFF1E1E1E),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF121212),
+          surfaceTintColor: Color(0xFF121212),
+          elevation: 0,
+        ),
       ),
       themeMode: themeProvider.themeMode,
       home: const SplashScreen(),
