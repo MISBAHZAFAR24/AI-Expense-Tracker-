@@ -42,6 +42,39 @@ const generateSmartAdvice = (data) => {
     const amountMatch = String(question).match(/\b\d+\b/);
     const itemAmount = amountMatch ? parseInt(amountMatch[0], 10) : null;
 
+    // 2. FEATURE 18: AI Trip & Event Budget Planner
+    if (q.includes("trip") || q.includes("vacation") || q.includes("tour") || q.includes("goa") || q.includes("event") || q.includes("party")) {
+        const tripBudget = itemAmount || Math.round(balance * 0.4);
+        const stay = Math.round(tripBudget * 0.35);
+        const travel = Math.round(tripBudget * 0.30);
+        const food = Math.round(tripBudget * 0.25);
+        const misc = Math.round(tripBudget * 0.10);
+
+        return `✈️ AI Event/Trip Budget Allocator (Target: ₹${tripBudget}):\n\n1. 🏨 Hotel & Stay (35%): ₹${stay}\n2. 🚗 Travel & Transport (30%): ₹${travel}\n3. 🍕 Food & Outings (25%): ₹${food}\n4. 🛍️ Shopping & Extras (10%): ₹${misc}\n\nTip: Target budget ₹${tripBudget} hai. Trip se pehle balance ₹${tripBudget + Math.round(totalExpense * 0.5)} zaroor rakhein!`;
+    }
+
+    // 3. FEATURE 19: AI Needs vs Wants Ratio Analyzer
+    if (q.includes("needs") || q.includes("wants") || q.includes("zaroori") || q.includes("faltu")) {
+        const foodAmt = Number(categoryExpenses?.Food || categoryExpenses?.food || 0);
+        const rentAmt = Number(categoryExpenses?.Rent || categoryExpenses?.rent || categoryExpenses?.Bills || 0);
+        const healthAmt = Number(categoryExpenses?.Medical || categoryExpenses?.Health || 0);
+        const totalNeeds = foodAmt + rentAmt + healthAmt;
+        const totalWants = Math.max(0, totalExpense - totalNeeds);
+
+        const needsPct = totalExpense > 0 ? Math.round((totalNeeds / totalExpense) * 100) : 50;
+        const wantsPct = totalExpense > 0 ? Math.round((totalWants / totalExpense) * 100) : 50;
+
+        return `⚖️ Needs vs Wants Spending Ratio:\n\n1. 🏠 Essential Needs (Rent, Food, Medical): ₹${totalNeeds} (${needsPct}%)\n2. 🛍️ Discretionary Wants (Shopping, Outings): ₹${totalWants} (${wantsPct}%)\n\nIdeal Target: Needs ko <= 60% aur Wants ko <= 30% par rakhein!`;
+    }
+
+    // 4. FEATURE 20: Days Left to Payday / Month-End Survival Guide
+    if (q.includes("month end") || q.includes("payday") || q.includes("salary date") || q.includes("din") || q.includes("survive")) {
+        const daysLeft = 10; // Estimated month-end buffer
+        const dailyAllowance = Math.max(0, Math.round(balance / daysLeft));
+
+        return `📅 Month-End Financial Survival Guide:\n\n- Current Balance: ₹${balance}\n- Days Left to Payday: ~${daysLeft} Days\n- Daily Spending Allowance: **₹${dailyAllowance}/day**\n\nStrategy: Agle ${daysLeft} dino tak non-essential shopping aur outside food ko pause karke daily ₹${dailyAllowance} ke under rahein!`;
+    }
+
     // 2. FEATURE A: Active Subscriptions & Recurring Bills Finder
     if (q.includes("subscription") || q.includes("recurring") || q.includes("netflix") || q.includes("spotify") || q.includes("wifi") || q.includes("gym")) {
         const billSpend = categoryExpenses?.Bills || categoryExpenses?.bills || 0;
