@@ -173,7 +173,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
     return Scaffold(
       backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFF10B981),
         title: const Row(
           children: [
             Icon(Icons.auto_awesome, color: Colors.white, size: 22),
@@ -233,8 +233,10 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
     final expense = _aiData?['totalExpense'] ?? 0;
     final balance = _aiData?['balance'] ?? 0;
 
+    final headerBg = isDark ? const Color(0xFF121212) : const Color(0xFF10B981);
+
     return Container(
-      color: const Color(0xFF10B981),
+      color: headerBg,
       padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
