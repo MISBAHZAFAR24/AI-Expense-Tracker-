@@ -162,8 +162,13 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF121212) : const Color(0xFFF3F4F6);
+    final cardBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDark ? Colors.white : Colors.black87;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
         backgroundColor: const Color(0xFF10B981),
         title: const Row(
@@ -185,29 +190,29 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
                     controller: _scrollController,
                     padding: const EdgeInsets.only(bottom: 16),
                     children: [
-                      _buildSummaryCard(),
-                      _buildHealthScoreCard(),
-                      _buildSmartTipCard(),
-                      _buildQuickPromptsBar(),
+                      _buildSummaryCard(cardBg, isDark),
+                      _buildHealthScoreCard(cardBg, textColor, isDark),
+                      _buildSmartTipCard(isDark),
+                      _buildQuickPromptsBar(cardBg, isDark),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Column(
                           children: [
-                            ..._messages.map((msg) => _buildChatBubble(msg)),
-                            if (_isAiThinking) _buildThinkingBubble(),
+                            ..._messages.map((msg) => _buildChatBubble(msg, cardBg, textColor, isDark)),
+                            if (_isAiThinking) _buildThinkingBubble(cardBg, isDark),
                           ],
                         ),
                       ),
                     ],
                   ),
           ),
-          _buildQuestionInput(),
+          _buildQuestionInput(cardBg, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryCard() {
+  Widget _buildSummaryCard(Color cardBg, bool isDark) {
     final income = _aiData?['totalIncome'] ?? 0;
     final expense = _aiData?['totalExpense'] ?? 0;
     final balance = _aiData?['balance'] ?? 0;
@@ -218,37 +223,38 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardBg,
           borderRadius: BorderRadius.circular(15),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 10, offset: const Offset(0, 4))
+          border: isDark ? Border.all(color: Colors.white12) : null,
+          boxShadow: isDark ? [] : [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, 4))
           ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _statItem("Income", "₹$income", Colors.green),
-            Container(height: 30, width: 1, color: Colors.grey.shade300),
-            _statItem("Expense", "₹$expense", Colors.red),
-            Container(height: 30, width: 1, color: Colors.grey.shade300),
-            _statItem("Balance", "₹$balance", const Color(0xFF10B981)),
+            _statItem("Income", "₹$income", Colors.green, isDark),
+            Container(height: 30, width: 1, color: isDark ? Colors.white24 : Colors.grey.shade300),
+            _statItem("Expense", "₹$expense", Colors.red, isDark),
+            Container(height: 30, width: 1, color: isDark ? Colors.white24 : Colors.grey.shade300),
+            _statItem("Balance", "₹$balance", const Color(0xFF10B981), isDark),
           ],
         ),
       ),
     );
   }
 
-  Widget _statItem(String label, String value, Color color) {
+  Widget _statItem(String label, String value, Color color, bool isDark) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        Text(label, style: TextStyle(fontSize: 11, color: isDark ? Colors.grey.shade400 : Colors.grey)),
       ],
     );
   }
 
-  Widget _buildHealthScoreCard() {
+  Widget _buildHealthScoreCard(Color cardBg, Color textColor, bool isDark) {
     final healthScore = (_aiData?['healthScore'] ?? 100) as int;
     final riskLevel = (_aiData?['riskLevel'] ?? "EXCELLENT").toString();
     final warning = (_aiData?['topWarning'] ?? "").toString();
@@ -265,10 +271,10 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scoreColor.withValues(alpha: 0.3)),
-        boxShadow: [
+        border: Border.all(color: scoreColor.withValues(alpha: isDark ? 0.5 : 0.3)),
+        boxShadow: isDark ? [] : [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 6,
@@ -306,7 +312,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -314,7 +320,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF059669),
+                    color: Color(0xFF10B981),
                   ),
                 ),
               ),
@@ -324,7 +330,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
             const SizedBox(height: 6),
             Text(
               warning,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.black87),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: textColor),
             ),
           ],
         ],
@@ -332,26 +338,30 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
     );
   }
 
-  Widget _buildSmartTipCard() {
+  Widget _buildSmartTipCard(bool isDark) {
     final tip = (_aiData?['smartTip'] ?? "").toString();
     if (tip.isEmpty) return const SizedBox();
+
+    final bgColor = isDark ? const Color(0xFF3B2F00) : const Color(0xFFFEF3C7);
+    final borderColor = isDark ? const Color(0xFFF59E0B) : const Color(0xFFF59E0B).withValues(alpha: 0.4);
+    final textColor = isDark ? const Color(0xFFFCD34D) : const Color(0xFF92400E);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF3C7),
+        color: bgColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
-          const Icon(Icons.lightbulb_outline, color: Color(0xFFD97706), size: 18),
+          const Icon(Icons.lightbulb_outline, color: Color(0xFFF59E0B), size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               tip,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: textColor),
             ),
           ),
         ],
@@ -359,7 +369,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
     );
   }
 
-  Widget _buildQuickPromptsBar() {
+  Widget _buildQuickPromptsBar(Color cardBg, bool isDark) {
     return Container(
       height: 48,
       margin: const EdgeInsets.only(top: 8),
@@ -372,7 +382,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ActionChip(
-              backgroundColor: Colors.white,
+              backgroundColor: cardBg,
               side: const BorderSide(color: Color(0xFF10B981), width: 1),
               label: Text(prompt, style: const TextStyle(fontSize: 12, color: Color(0xFF10B981))),
               onPressed: () => _handleSendMessage(prompt),
@@ -383,7 +393,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
     );
   }
 
-  Widget _buildChatBubble(ChatMessage message) {
+  Widget _buildChatBubble(ChatMessage message, Color cardBg, Color textColor, bool isDark) {
     final isUser = message.isUser;
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -392,16 +402,17 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isUser ? const Color(0xFF10B981) : Colors.white,
+          color: isUser ? const Color(0xFF10B981) : cardBg,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isUser ? 16 : 4),
             bottomRight: Radius.circular(isUser ? 4 : 16),
           ),
-          boxShadow: [
+          border: (!isUser && isDark) ? Border.all(color: Colors.white12) : null,
+          boxShadow: isDark ? [] : [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 5,
               offset: const Offset(0, 2),
             )
@@ -427,7 +438,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
               style: TextStyle(
                 fontSize: 14,
                 height: 1.4,
-                color: isUser ? Colors.white : Colors.black87,
+                color: isUser ? Colors.white : textColor,
               ),
             ),
           ],
@@ -436,42 +447,46 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
     );
   }
 
-  Widget _buildThinkingBubble() {
+  Widget _buildThinkingBubble(Color cardBg, bool isDark) {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 5)
+          border: isDark ? Border.all(color: Colors.white12) : null,
+          boxShadow: isDark ? [] : [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 5)
           ],
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
+            const SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981)),
             ),
-            SizedBox(width: 10),
-            Text("FinWise AI is analyzing...", style: TextStyle(fontSize: 13, color: Colors.grey)),
+            const SizedBox(width: 10),
+            Text("FinWise AI is analyzing...", style: TextStyle(fontSize: 13, color: isDark ? Colors.grey.shade400 : Colors.grey)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildQuestionInput() {
+  Widget _buildQuestionInput(Color cardBg, bool isDark) {
+    final inputBg = isDark ? const Color(0xFF121212) : const Color(0xFFF3F4F6);
+    final inputTextColor = isDark ? Colors.white : Colors.black;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 10, offset: const Offset(0, -3))
+        color: cardBg,
+        boxShadow: isDark ? [] : [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, -3))
         ],
       ),
       child: SafeArea(
@@ -482,15 +497,15 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> {
                 controller: _questionController,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _handleSendMessage(),
-                style: const TextStyle(color: Colors.black, fontSize: 14, fontWeight: FontWeight.w500),
+                style: TextStyle(color: inputTextColor, fontSize: 14, fontWeight: FontWeight.w500),
                 decoration: InputDecoration(
                   hintText: "Ask AI (e.g. Can I afford a phone?)",
-                  hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                  hintStyle: TextStyle(color: isDark ? Colors.grey.shade400 : Colors.grey.shade600, fontSize: 13),
                   filled: true,
-                  fillColor: const Color(0xFFF3F4F6),
+                  fillColor: inputBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
+                    borderSide: isDark ? const BorderSide(color: Colors.white12) : BorderSide.none,
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 ),
