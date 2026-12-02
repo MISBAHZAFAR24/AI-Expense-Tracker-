@@ -1,13 +1,8 @@
-import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'expense_model.dart';
 import 'expense_provider.dart';
 import 'dashboard_provider.dart';
-import 'api_service.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final Expense? expenseToEdit;
@@ -26,7 +21,6 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   late TextEditingController amountController;
   late TextEditingController descriptionController;
   bool _isLoading = false;
-  bool _isScanning = false;
 
   @override
   void initState() {
@@ -48,123 +42,6 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     amountController.dispose();
     descriptionController.dispose();
     super.dispose();
-  }
-
-  Future<void> _handleScanReceipt() async {
-    final ImagePicker picker = ImagePicker();
-    XFile? image;
-
-    try {
-      if (kIsWeb) {
-        // On Web Browsers, gallery picker opens native OS file/camera prompt seamlessly
-        image = await picker.pickImage(
-          source: ImageSource.gallery,
-          maxWidth: 1024,
-          maxHeight: 1024,
-          imageQuality: 80,
-        );
-      } else {
-        // On Mobile App, offer Camera or Gallery Bottom Sheet
-        final ImageSource? source = await showModalBottomSheet<ImageSource>(
-          context: context,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          builder: (BuildContext context) {
-            return SafeArea(
-              child: Wrap(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.camera_alt, color: Color(0xFF10B981)),
-                    title: const Text("Take Photo with Camera"),
-                    onTap: () => Navigator.pop(context, ImageSource.camera),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.photo_library, color: Color(0xFF10B981)),
-                    title: const Text("Choose Image from Gallery"),
-                    onTap: () => Navigator.pop(context, ImageSource.gallery),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-
-        if (source == null) return;
-
-        try {
-          image = await picker.pickImage(
-            source: source,
-            maxWidth: 1024,
-            maxHeight: 1024,
-            imageQuality: 80,
-          );
-        } on PlatformException catch (pe) {
-          debugPrint("PlatformException picking image: ${pe.message}");
-          // Fallback to Gallery pick if Camera Platform Exception happens
-          image = await picker.pickImage(
-            source: ImageSource.gallery,
-            maxWidth: 1024,
-            maxHeight: 1024,
-            imageQuality: 80,
-          );
-        } catch (e) {
-          image = await picker.pickImage(
-            source: ImageSource.gallery,
-            maxWidth: 1024,
-            maxHeight: 1024,
-            imageQuality: 80,
-          );
-        }
-      }
-
-      if (image == null) return;
-
-      setState(() => _isScanning = true);
-
-      final bytes = await image.readAsBytes();
-      final base64Image = base64Encode(bytes);
-
-      final res = await ApiService.scanReceipt(base64Image);
-      if (res['status'] == 'success' && res['data'] != null) {
-        final data = res['data'];
-        setState(() {
-          titleController.text = data['title'] ?? "Scanned Receipt Expense";
-          amountController.text = (data['amount'] ?? 0.0).toString();
-          final scannedCat = data['category'] ?? "Shopping";
-          const categories = ["Food", "Transport", "Rent", "Shopping", "Entertainment", "Health", "Others"];
-          if (categories.contains(scannedCat)) {
-            selectedCategory = scannedCat;
-          } else {
-            selectedCategory = "Shopping";
-          }
-        });
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: const Color(0xFF10B981),
-              content: Text("✨ Receipt Scanned! Amount: ₹${data['amount']}"),
-            ),
-          );
-        }
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(res['message'] ?? "Could not scan receipt")),
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint("Scan error: $e");
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Could not select image: $e")),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isScanning = false);
-    }
   }
 
   Future<void> _handleSave() async {
@@ -221,25 +98,6 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 20),
-              child: OutlinedButton.icon(
-                onPressed: _isScanning ? null : _handleScanReceipt,
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: const BorderSide(color: Color(0xFF10B981), width: 1.5),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                icon: _isScanning
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981)))
-                    : const Icon(Icons.qr_code_scanner, color: Color(0xFF10B981)),
-                label: Text(
-                  _isScanning ? "Scanning Receipt with AI..." : "📷 Scan Receipt / Bill with AI",
-                  style: const TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-              ),
-            ),
             TextField(
               controller: titleController,
               decoration: InputDecoration(
